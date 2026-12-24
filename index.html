@@ -363,9 +363,9 @@
             color: #475569;
             border-bottom: 1px solid #e2e8f0;
         }
-        .days-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: 104px; }
+        .days-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: 120px; }
         .day-cell {
-            min-height: 0; height: 104px; min-width: 0; overflow: hidden; box-sizing: border-box;
+            min-height: 0; height: 120px; min-width: 0; overflow: hidden; box-sizing: border-box;
             border: 0.5px solid rgba(15, 23, 42, 0.08);
             padding: 5px;
             position: relative;
@@ -436,8 +436,12 @@
             min-width: 0; flex-shrink: 0;
             overflow: hidden; white-space: nowrap;
         }
-        .sec-badge > span:not(.check-mark), .badge > span:not(.check-mark) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        .sec-badge, .badge { white-space: normal !important; align-items: flex-start !important; font-size: 0.64rem !important; line-height: 1.2 !important; }
+        .sec-badge > span:not(.check-mark), .badge > span:not(.check-mark) { display: -webkit-box; -webkit-line-clamp: var(--lc, 2); -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; min-width: 0; white-space: normal; }
         .badge { min-width: 0; flex-shrink: 0; }
+        .day-cell[data-n="1"] { --lc: 4; }
+        .day-cell[data-n="2"] { --lc: 3; }
+        .day-cell[data-n="2"] .sec-badge, .day-cell[data-n="2"] .badge { padding-top: 2px; padding-bottom: 2px; }
         .more-badge { font-size: 0.62rem; font-weight: 800; color: #475569; background: rgba(255,255,255,.7); border-radius: 4px; padding: 1px 5px; text-align: center; flex-shrink: 0; }
         .sec-badge.done-item {
             opacity: 0.72;
@@ -1440,11 +1444,12 @@ function renderCalendar() {
 
                 {
                     const parts = badgesHtml.match(/<span class="(?:sec-)?badge[\s\S]*?<\/span><\/span>/g) || [];
-                    const MAXV = 3;
+                    const MAXV = 2;
                     if (parts.length > MAXV) {
                         badgesHtml = parts.slice(0, MAXV).join("") + `<span class="more-badge" title="${parts.length - MAXV} فعاليات أخرى — اضغط لعرض اليوم">+${parts.length - MAXV}</span>`;
                     }
                 }
+                cell.dataset.n = Math.min(((badgesHtml.match(/<span class="(?:sec-)?badge/g)) || []).length + (badgesHtml.includes("more-badge") ? 1 : 0), 3);
                 cell.innerHTML = `<span class="day-num">${day}</span>${badgesHtml}`;
                 cell.onclick = () => openDayModal(dateStr, pInfo);
             }
